@@ -1,0 +1,31 @@
+---
+title: 记一次windows从23H2升级到24H2/25H2后网络异常
+date: 2026-11-29 10:23:01
+cover: cover.jpg
+tags:
+catagories:
+  - 疑难排查
+---
+## 现象
+系统从23H2更新到24H2或25H2后，能够正常打开网页，但无法使用vscode连接远程服务器，同时部分应用如steam也无法打开。
+
+## 问题分析
+windows从24H2版本启用了`Loopback Large MTU`，而这个配置和`BBR2`拥塞控制算法存在冲突，导致本机的127.0.0.1网络回环存在异常。vscode无法连接远程服务器，部分应用无法打开均与此相关。
+
+## 解决方案
+使用下面的命令将系统的拥塞控制算法恢复为默认的`cubic`。
+```powershell
+ Start-Process powershell -Verb RunAs -Wait -ArgumentList '-NoProfile','-Command','netsh int tcp set supplemental template=internet congestionprovider=cubic'
+```
+输入下面的命令确认验证配置生效，出现`Congestion Control Provider : cubic`字样即可。
+```
+netsh int tcp show supplemental
+```
+
+## 参考文献
+[1] [微软官方文档：TCP/IP 性能已知问题 → TCP 环回性能](https://learn.microsoft.com/zh-cn/troubleshoot/windows-server/networking/tcpip-performance-known-issues)
+[2] [dogfight360 — 解决TCP拥塞算法导致的CEF等程序异常（总结最完整）](https://www.dogfly360.com/blog/knowledge-base/win11_24h2_tcp)
+[3] [V2EX — 修复 Windows 11 24H2 启用 BBR 后的连接问题](https://v2ex.com/t/1135554)
+[4] [Reddit r/Windows11 — Windows 11 24H2 and BBR2](https://www.reddit.com/r/Windows11/comments/1h07kj5/windows_11_24h2_and_bbr2)
+[5] [Blizzard 论坛 — BBR2 stalls loopback TLS IPC](https://us.forums.blizzard.com/en/blizzard/t/bbr2-congestion-provider-stalls-loopback-tls-ipc/58112)
+[6] [Microsoft Q&A — BBR2 导致 Steam steamwebhelper 崩溃](https://learn.microsoft.com/zh-cn/answers/questions/4372916/windows11-bbr2-steam-steamwebhelper)
