@@ -1,10 +1,35 @@
 ---
 title: 记一次windows从23H2升级到24H2/25H2后网络异常
-date: 2026-11-29 10:23:01
+date: 2026-11-29T10:23:01.000Z
 cover: cover.jpg
 tags:
+  - Windows 11
+  - 问题解决
+  - 网络优化
+  - BBR
+  - Steam
+  - Windows 24H2
 catagories:
   - 疑难排查
+description: Windows 11从23H2升级到24H2/25H2后出现网络异常？本文分析原因：Loopback Large MTU与BBR2拥塞控制算法冲突，导致127.0.0.1回环异常，影响VSCode远程连接和Steam启动。提供解决方案：使用netsh命令将拥塞控制算法恢复为cubic，并验证配置生效。
+keywords:
+  - "Windows 11 24H2 网络异常"
+  - "Win11 24H2 BBR2 冲突"
+  - "Windows 11 24H2 VSCode 无法连接远程服务器"
+  - "Windows 11 24H2 Steam 打不开"
+  - "Windows 11 24H2 升级后网络异常"
+  - "Win11 24H2 回环网络问题"
+  - "Windows 11 24H2 拥塞控制 cubic 修复"
+  - "netsh int tcp set supplemental congestionprovider cubic"
+  - "Windows 11 24H2 Loopback Large MTU"
+  - "Win11 25H2 网络异常"
+faqs:
+  - q: "Windows 11 24H2 升级后 VSCode 无法连接远程服务器怎么解决？"
+    a: "这通常是24H2启用的Loopback Large MTU与BBR2拥塞控制冲突，导致127.0.0.1回环异常。以管理员身份运行 netsh int tcp set supplemental template=internet congestionprovider=cubic，将拥塞控制恢复为cubic，再用 netsh int tcp show supplemental 确认显示 Congestion Control Provider : cubic 即可。"
+  - q: "Win11 24H2 升级后 Steam 打不开怎么办？"
+    a: "可能是BBR2拥塞控制与Loopback Large MTU冲突，造成本机回环网络异常。以管理员身份运行 netsh int tcp set supplemental template=internet congestionprovider=cubic，把拥塞控制算法改回默认cubic，然后运行 netsh int tcp show supplemental 确认配置生效。"
+  - q: "Windows 11 24H2 网络正常但部分应用无法联网如何修复？"
+    a: "网页能打开但VSCode、Steam等应用异常，常见原因是24H2的Loopback Large MTU和BBR2冲突。以管理员身份运行命令 netsh int tcp set supplemental template=internet congestionprovider=cubic，将系统拥塞控制恢复为cubic，再用 netsh int tcp show supplemental 验证。"
 ---
 ## 现象
 系统从23H2更新到24H2或25H2后，能够正常打开网页，但无法使用vscode连接远程服务器，同时部分应用如steam也无法打开。
